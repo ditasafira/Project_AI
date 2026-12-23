@@ -1,0 +1,412 @@
+
+{% extends "base.html" %}
+
+{% block title %}Tracking Pesanan - LAUNDRY_KU{% endblock %}
+
+{% block content %}
+
+<style>
+    .tracking-container {
+        max-width: 1000px;
+        margin: 20px auto;
+    }
+
+    .tracking-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .tracking-header h2 {
+        color: #1e3a8a;
+        font-size: 28px;
+    }
+
+    .tracking-header p {
+        color: #64748b;
+    }
+
+    .search-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+
+    .search-card label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .search-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .search-form input {
+        flex: 1;
+        padding: 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        outline: none;
+    }
+
+    .search-form button {
+        padding: 13px 20px;
+        border: none;
+        border-radius: 8px;
+        background: #2563eb;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .result-card {
+        display: none;
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 15px;
+    }
+
+    .order-id {
+        color: #2563eb;
+        font-weight: bold;
+    }
+
+    .status-badge {
+        padding: 8px 15px;
+        border-radius: 20px;
+        background: #dbeafe;
+        color: #1e40af;
+        font-weight: bold;
+    }
+
+    .customer-info {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin: 25px 0;
+    }
+
+    .info-box {
+        background: #f8fafc;
+        padding: 15px;
+        border-radius: 10px;
+    }
+
+    .info-box small {
+        color: #64748b;
+    }
+
+    .info-box h4 {
+        margin: 7px 0 0;
+        color: #334155;
+    }
+
+    .tracking-title {
+        margin: 30px 0 20px;
+        color: #1e3a8a;
+    }
+
+    .timeline {
+        position: relative;
+        padding-left: 35px;
+    }
+
+    .timeline::before {
+        content: "";
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        bottom: 10px;
+        width: 3px;
+        background: #e2e8f0;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .timeline-item::before {
+        content: "";
+        position: absolute;
+        left: -31px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #cbd5e1;
+        border: 3px solid white;
+        z-index: 1;
+    }
+
+    .timeline-item.active::before {
+        background: #2563eb;
+    }
+
+    .timeline-item h4 {
+        margin: 0 0 5px;
+        color: #334155;
+    }
+
+    .timeline-item p {
+        margin: 0;
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    .total-payment {
+        background: #eff6ff;
+        padding: 20px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 25px;
+        gap: 10px;
+    }
+
+    .total-payment h3 {
+        color: #1d4ed8;
+        margin: 0;
+    }
+
+    .not-found {
+        display: none;
+        text-align: center;
+        background: #fff1f2;
+        color: #be123c;
+        padding: 20px;
+        border-radius: 10px;
+    }
+
+    @media(max-width: 600px) {
+        .search-form {
+            flex-direction: column;
+        }
+
+        .customer-info {
+            grid-template-columns: 1fr;
+        }
+
+        .total-payment {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="tracking-container">
+
+    <div class="tracking-header">
+        <h2>Tracking Pesanan</h2>
+        <p>Pantau proses laundry Anda dengan mudah dan cepat.</p>
+    </div>
+
+    <!-- Form Pencarian -->
+    <div class="search-card">
+        <label>Masukkan ID Pesanan</label>
+
+        <div class="search-form">
+            <input
+                type="text"
+                id="searchId"
+                placeholder="Contoh: ORD001"
+            >
+
+            <button onclick="trackOrder()">Lacak Pesanan</button>
+        </div>
+    </div>
+
+    <!-- Pesanan Tidak Ditemukan -->
+    <div class="not-found" id="notFound">
+        <h3>Pesanan Tidak Ditemukan!</h3>
+        <p>Periksa kembali ID pesanan yang Anda masukkan.</p>
+    </div>
+
+    <!-- Hasil Tracking -->
+    <div class="result-card" id="resultCard">
+
+        <div class="result-header">
+            <div>
+                <small>ID Pesanan</small>
+                <h3 class="order-id" id="orderId">ORD001</h3>
+            </div>
+
+            <span class="status-badge" id="statusBadge">Proses</span>
+        </div>
+
+        <div class="customer-info">
+
+            <div class="info-box">
+                <small>Nama Pelanggan</small>
+                <h4 id="customerName">Andi Saputra</h4>
+            </div>
+
+            <div class="info-box">
+                <small>Jenis Layanan</small>
+                <h4 id="serviceName">Cuci Kering</h4>
+            </div>
+
+            <div class="info-box">
+                <small>Berat Laundry</small>
+                <h4 id="weight">3 Kg</h4>
+            </div>
+
+            <div class="info-box">
+                <small>Tanggal Pesanan</small>
+                <h4 id="orderDate">27-11-2026</h4>
+            </div>
+
+        </div>
+
+        <h3 class="tracking-title">Status Perjalanan Laundry</h3>
+
+        <div class="timeline" id="timeline">
+
+            <div class="timeline-item" data-step="Menunggu">
+                <h4>Pesanan Diterima</h4>
+                <p>Pesanan telah berhasil diterima oleh sistem.</p>
+            </div>
+
+            <div class="timeline-item" data-step="Proses">
+                <h4>Sedang Dicuci</h4>
+                <p>Pakaian sedang diproses oleh petugas laundry.</p>
+            </div>
+
+            <div class="timeline-item" data-step="Selesai">
+                <h4>Laundry Selesai</h4>
+                <p>Pakaian sudah selesai dicuci dan siap diambil.</p>
+            </div>
+
+            <div class="timeline-item" data-step="Diambil">
+                <h4>Pesanan Diambil</h4>
+                <p>Pelanggan telah mengambil pakaian.</p>
+            </div>
+
+        </div>
+
+        <div class="total-payment">
+            <div>
+                <small>Total Pembayaran</small>
+                <h3 id="totalPrice">Rp 15.000</h3>
+            </div>
+
+            <div>
+                <small>Metode Pembayaran</small>
+                <h4 id="paymentMethod">Tunai</h4>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Data contoh untuk demonstrasi
+    const sampleOrders = [
+        {
+            id: "ORD001",
+            nama: "Andi Saputra",
+            layanan: "Cuci Kering",
+            berat: 3,
+            tanggal: "27-11-2026",
+            status: "Proses",
+            total: 15000,
+            pembayaran: "Tunai"
+        },
+        {
+            id: "ORD002",
+            nama: "Siti Aminah",
+            layanan: "Cuci Setrika",
+            berat: 4,
+            tanggal: "27-11-2026",
+            status: "Selesai",
+            total: 28000,
+            pembayaran: "Transfer"
+        },
+        {
+            id: "ORD003",
+            nama: "Rizki Maulana",
+            layanan: "Laundry Express",
+            berat: 2,
+            tanggal: "27-11-2026",
+            status: "Menunggu",
+            total: 20000,
+            pembayaran: "Tunai"
+        }
+    ];
+
+    function trackOrder() {
+        const id = document.getElementById("searchId")
+            .value.trim().toUpperCase();
+
+        const savedOrders = JSON.parse(
+            localStorage.getItem("daftarPesanan") || "[]"
+        );
+
+        const allOrders = [...sampleOrders, ...savedOrders];
+
+        const order = allOrders.find(item =>
+            item.id.toUpperCase() === id
+        );
+
+        const result = document.getElementById("resultCard");
+        const notFound = document.getElementById("notFound");
+
+        if (!order) {
+            result.style.display = "none";
+            notFound.style.display = "block";
+            return;
+        }
+
+        notFound.style.display = "none";
+        result.style.display = "block";
+
+        document.getElementById("orderId").innerText = order.id;
+        document.getElementById("customerName").innerText = order.nama;
+        document.getElementById("serviceName").innerText = order.layanan;
+        document.getElementById("weight").innerText = order.berat + " Kg";
+        document.getElementById("orderDate").innerText =
+            order.tanggal.split("-").reverse().join("-");
+
+        document.getElementById("statusBadge").innerText = order.status;
+        document.getElementById("totalPrice").innerText =
+            "Rp " + Number(order.total).toLocaleString("id-ID");
+
+        document.getElementById("paymentMethod").innerText =
+            order.pembayaran || "Belum dipilih";
+
+        updateTimeline(order.status);
+    }
+
+    function updateTimeline(status) {
+        const steps = ["Menunggu", "Proses", "Selesai", "Diambil"];
+        const currentIndex = steps.indexOf(status);
+
+        document.querySelectorAll(".timeline-item").forEach((item, index) => {
+            item.classList.toggle("active", index <= currentIndex);
+        });
+    }
+
+    document.getElementById("searchId").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            trackOrder();
+        }
+    });
+</script>
+
+{% endblock %}
